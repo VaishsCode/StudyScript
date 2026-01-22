@@ -1,0 +1,132 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyScript - Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+<nav>
+<h1>StudyScript 🎓</h1>
+<button id="dark-mode-toggle">🌓 Toggle Theme</button>
+</nav>
+
+<main class="container">
+  <section class="card">
+    <h2>📊 Today's Progress</h2>
+    <div class="progress-container">
+      <!-- Tightened Jinja spacing for CSS compatibility -->
+      <div class="progress-bar" style="width:{{ progress }}%;"></div>
+    </div>
+    <p>{{ progress|round|int }}% of daily tasks completed</p>
+  </section>
+
+  <div class="input-grid">
+    <!-- Input Validation: maxlength added to all forms -->
+    <section class="card">
+      <h2>📝 Add Assignment</h2>
+      <form action="/add_assignment" method="POST" class="stack-form">
+        <input type="text" name="title" placeholder="Assignment Name" maxlength="100" required />
+        <input type="text" name="subject" placeholder="Subject" maxlength="50" />
+        <input type="datetime-local" name="due_date" required />
+        <button type="submit" class="btn-add">Add Assignment</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>📅 Add Exam</h2>
+      <form action="/add_exam" method="POST" class="stack-form">
+        <input type="text" name="subject" placeholder="Subject Name" maxlength="50" required />
+        <input type="datetime-local" name="exam_date" required />
+        <button type="submit" class="btn-add">Add Exam</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>✅ New Study Task</h2>
+      <form action="/add_task" method="POST" class="stack-form">
+        <input type="text" name="task_name" placeholder="e.g., Read Chapter 1" maxlength="100" required />
+        <button type="submit" class="btn-add" style="background-color: #8e44ad">Add Task</button>
+      </form>
+    </section>
+  </div>
+
+  <hr />
+
+  <div class="display-grid">
+    <div class="list-container">
+      <h3>Upcoming Assignments</h3>
+      <ul>
+        {% for task in assignments %}
+        <li>
+          <div class="list-item-header">
+            <strong>{{ task.title }}</strong>
+            <a href="{{ url_for('delete_assignment', id=task.id) }}" class="delete-link">🗑️</a>
+          </div>
+          <span>({{ task.subject }})</span> <br />
+          <small>Due: {{ task.due_date.strftime('%d %b, %I:%M %p') }}</small>
+        </li>
+        {% else %}
+        <p class="empty-msg">No assignments yet.</p>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="list-container">
+      <h3>Exam Countdown</h3>
+      <ul>
+        {% for exam in exams %} 
+        {% set delta = exam.exam_date - now %}
+        <li>
+          <div class="list-item-header">
+            <strong>{{ exam.subject }} Exam</strong>
+            <a href="{{ url_for('delete_exam', id=exam.id) }}" class="delete-link">🗑️</a>
+          </div>
+          <span class="countdown">
+            {% if delta.days > 0 %} 
+              ⏳ {{ delta.days }} days remaining 
+            {% elif delta.days == 0 and exam.exam_date.date() == now.date() %} 
+              🔥 Exam Today! 
+            {% elif delta.days == 0 %}
+              ⚠️ Tomorrow!
+            {% else %} 
+              ✅ Completed 
+            {% endif %}
+          </span>
+        </li>
+        {% else %}
+        <p class="empty-msg">No exams scheduled.</p>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="list-container">
+      <h3>Daily Tasks</h3>
+      <ul>
+        {% for task in daily_tasks %}
+        <li class="task-item">
+          <span class="{{ 'completed-task' if task.is_done else '' }}">
+            {{ task.task_name }}
+          </span>
+          <div class="task-actions">
+            <a href="{{ url_for('toggle_task', id=task.id) }}" class="btn-toggle">
+              {{ '↩️ Undo' if task.is_done else '✅ Done' }}
+            </a>
+            <a href="{{ url_for('delete_task', id=task.id) }}" class="delete-link" style="margin-left:8px;">🗑️</a>
+          </div>
+        </li>
+        {% else %}
+        <p class="empty-msg">Add a task to start!</p>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+
+</body>
+</html>

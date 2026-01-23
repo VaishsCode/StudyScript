@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -9,22 +8,26 @@
 </head>
 <body>
 <nav>
-<h1>StudyScript 🎓</h1>
-<button id="dark-mode-toggle">🌓 Toggle Theme</button>
+  <div style="display: flex; align-items: center; gap: 20px;">
+    <h1>StudyScript 🎓</h1>
+    <span>Hello, <strong>{{ current_user.username }}</strong>!</span>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <button id="dark-mode-toggle">🌓 Theme</button>
+    <a href="{{ url_for('logout') }}" style="text-decoration: none; padding: 5px 15px; border: 1px solid var(--border-color); border-radius: 20px; color: var(--text-color); font-size: 0.9rem;">Logout 🚪</a>
+  </div>
 </nav>
 
 <main class="container">
   <section class="card">
     <h2>📊 Today's Progress</h2>
     <div class="progress-container">
-      <!-- Tightened Jinja spacing for CSS compatibility -->
       <div class="progress-bar" style="width:{{ progress }}%;"></div>
     </div>
     <p>{{ progress|round|int }}% of daily tasks completed</p>
   </section>
 
   <div class="input-grid">
-    <!-- Input Validation: maxlength added to all forms -->
     <section class="card">
       <h2>📝 Add Assignment</h2>
       <form action="/add_assignment" method="POST" class="stack-form">
@@ -126,7 +129,5 @@
 </main>
 
 <script src="{{ url_for('static', filename='script.js') }}"></script>
-
-
 </body>
 </html>

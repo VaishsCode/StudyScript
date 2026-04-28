@@ -24,6 +24,8 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
+    # --- ADD THIS NEW LINE ---
+    is_admin = db.Column(db.Boolean, default=False)
     # Relationship: One user has many assignments, exams, and tasks
     assignments = db.relationship('Assignment', backref='owner', lazy=True, cascade="all, delete-orphan")
     exams = db.relationship('Exam', backref='owner', lazy=True, cascade="all, delete-orphan")
@@ -58,6 +60,61 @@ with app.app_context():
     db.create_all()
 
 # --- AUTH ROUTES ---
+from functools import wraps
+from flask import abort
+
+# --- ADMIN DECORATOR ---
+# This ensures only admins can access these specific routes
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_admin:
+            flash('Access Denied: Admin privileges required.', 'danger')
+            return redirect(url_for('dashboard')) # Redirects normal students back home
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+# --- ADMIN DASHBOARD ROUTE ---
+@app.route('/admin')
+@login_required
+@admin_required
+def admin_dashboard():
+    # Fetch all users for the management table
+    users = User.query.all()
+    total_users = len(users)
+    
+    # Calculate total assignments across the whole platform for stats
+    total_assignments = Assignment.query.count()
+    
+    return render_template('admin_dashboard.html', 
+                           users=users, 
+                           total_users=total_users, 
+                           total_assignments=total_assignments)
+
+
+# --- DELETE USER ROUTE ---
+@app.route('/admin/delete_user/<int:user_id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_user(user_id):
+    # Prevent admins from accidentally deleting themselves
+    if user_id == current_user.id:
+        flash("You cannot delete your own admin account!", "danger")
+        return redirect(url_for('admin_dashboard'))
+
+    user_to_delete = User.query.get_or_404(user_id)
+    
+    # Manually delete their assignments and exams to prevent database errors
+    Assignment.query.filter_by(user_id=user_id).delete()
+    Exam.query.filter_by(user_id=user_id).delete()
+    
+    # Finally, delete the user
+    db.session.delete(user_to_delete)
+    db.session.commit()
+    
+    flash(f"User {user_to_delete.username} has been permanently deleted.", "success")
+    return redirect(url_for('admin_dashboard'))
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():

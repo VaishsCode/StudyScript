@@ -17,19 +17,19 @@
 
 ## 🛠️ Tech Stack
 
-| Technology | Usage |
-|---|---|
-| Python 3.12 | Backend |
-| Flask | Web framework |
-| HTML5 | Structure |
-| CSS3 | Styling & responsive design |
-| JavaScript | Frontend interactions |
-| Jinja2 | Templates |
-| Flask-Login | Authentication |
-| Flask-SQLAlchemy | ORM |
-| SQLite | Database |
-| Gunicorn | Production server |
-| Render | Cloud deployment |
+| Technology       | Usage                       |
+| ---------------- | --------------------------- |
+| Python 3.12      | Backend                     |
+| Flask            | Web framework               |
+| HTML5            | Structure                   |
+| CSS3             | Styling & responsive design |
+| JavaScript       | Frontend interactions       |
+| Jinja2           | Templates                   |
+| Flask-Login      | Authentication              |
+| Flask-SQLAlchemy | ORM                         |
+| SQLite           | Database                    |
+| Gunicorn         | Production server           |
+| Render           | Cloud deployment            |
 
 ## 🎯 Project Overview
 
@@ -86,11 +86,7 @@ StudyScript is deployed on **Render Cloud** using Flask and Gunicorn.
 
 ## 👩‍💻 Developer
 
-**Vaishnavi Nivrutti Gadade**  
-BCA Final Year | 2025–2026
-
-**College:** College of Computer Science & IT, Ambajogai  
-**University:** Dr. Babasaheb Ambedkar Marathwada University, Chhatrapati Sambhajinagar
+**Vaishnavi Nivrutti Gadade**
 
 ---
 
